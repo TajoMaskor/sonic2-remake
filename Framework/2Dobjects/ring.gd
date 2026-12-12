@@ -86,6 +86,12 @@ func _notification(what: int) -> void:
 		NOTIFICATION_TRANSFORM_CHANGED:
 			PhysicsServer2D.area_set_transform(area_rid, global_transform)
 		
+		NOTIFICATION_PREDELETE:
+			#The area was created by hand, so it must be freed by hand.
+			if area_rid.is_valid():
+				PhysicsServer2D.free_rid(area_rid)
+				area_rid = RID()
+		
 		NOTIFICATION_DRAW:
 			if is_instance_valid(animation_sheet):
 				draw_sprites()

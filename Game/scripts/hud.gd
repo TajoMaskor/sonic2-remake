@@ -190,7 +190,7 @@ func _on_retry_pressed() -> void:
 
 func _on_exit_pressed() -> void:
 	if manager != null:
-		manager.quit_game()
+		manager.exit_to_menu()
 	else:
 		get_tree().quit()
 

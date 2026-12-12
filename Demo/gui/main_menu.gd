@@ -18,6 +18,10 @@ func _input(event: InputEvent) -> void:
 		if vid_player.is_playing():
 			vid_player.stop()
 			_on_intro_video_finished()
+	#Touch screens have no "start" key: any tap skips the intro.
+	if event is InputEventScreenTouch and event.pressed and vid_player.is_playing():
+		vid_player.stop()
+		_on_intro_video_finished()
 
 func _on_2d_pressed() -> void:
 	if Input.is_action_pressed(&"y") and not test_2D.is_empty():

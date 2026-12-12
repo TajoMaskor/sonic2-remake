@@ -59,17 +59,14 @@ player are listed below.
 
 ## Autopilot run (right + jump when blocked + spindash + rollback)
 
-The bot passes the 48 px steps at x≈1000, 1096, 2808 and 2936 by jumping,
-gets permanently blocked around **x≈4720, y≈-90** and maxes out at
-**x = 4726** out of the goal at x = 5684. No deaths before that point.
+`LevelRun` now reaches the goal: **PASS** with 0 deaths at t≈28 s,
+max_x≈6190. Route fixes applied to the demo level:
 
-A rollback heuristic (run left for 1.2 s when blocked for 6 s) is also in
-`level_run.gd`; it re-enters the shaft from different heights but cannot get
-out, so this is a level-geometry dead end, not a tuning problem.
+- opened the right wall of the closed shaft at x≈4720 (cells (296,-2) and
+  (296,-3) erased);
+- bridged the drop after the shaft on the lower route (floor at y≈48);
+- the goal now stands on the lower route at **(6208, 34)** instead of the
+  upper ledge at (5818, -398), which cannot be reached from the lower route.
 
-Known blockers to look at manually:
-
-- x≈4720: closed shaft. The right wall spans several tiles and the only
-  openings are higher than the jump height, so once the player drops in there
-  is no way back up.
-- The route beyond x≈4720 is unverified because the bot cannot pass this point.
+The level still has a stacked upper route that is unreachable from the lower
+one; a proper redesign with visuals is needed for a real two-path level.

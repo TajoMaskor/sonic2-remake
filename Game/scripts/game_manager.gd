@@ -274,6 +274,12 @@ func quit_game() -> void:
 	get_tree().quit()
 
 
+##Leave the level and return to the main menu.
+func exit_to_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://Demo/gui/main_menu.tscn")
+
+
 ##Pause/resume. The pause menu is injected into every scene by GlobalsInjector
 ##(see global_scenes.ini), so it is looked up at call time.
 func toggle_pause() -> void:
@@ -336,8 +342,18 @@ func _decorate_level() -> void:
 
 	# Badniks
 	for f in [0.22, 0.3, 0.46, 0.66, 0.88]:
-		var point := _find_ground_flexible(start_x + width * f, 260.0)
-		if point != Vector2.INF:
+		var point := _find_ground_flexible(start_x + width * f, 260.0, -0.1)
+		#Steep sections may have no walkable ground right at the fraction; try
+		#nearby columns before giving up.
+		var shift := 32.0
+		while point == Vector2.INF and shift <= 256.0:
+			point = _find_ground_flexible(start_x + width * f + shift, 160.0, -0.1)
+			if point == Vector2.INF:
+				point = _find_ground_flexible(start_x + width * f - shift, 160.0, -0.1)
+			shift += 32.0
+		if point == Vector2.INF:
+			print("[LEVEL] no ground for badnik at x=%.0f (f=%.2f)" % [start_x + width * f, f])
+		else:
 			var badnik := BADNIK_SCENE.instantiate()
 			level.add_child(badnik)
 			badnik.global_position = point + Vector2(0.0, -7.0)
@@ -418,19 +434,30 @@ func _find_flat_ground(x: float, tolerance: float) -> Vector2:
 
 
 ##Tries flat ground first, then any walkable ground, then a wider window.
-func _find_ground_flexible(x: float, search_radius: float) -> Vector2:
-	var point := _find_ground_near(x, search_radius, true)
-	if point == Vector2.INF:
-		point = _find_ground_near(x, search_radius, false)
-	if point == Vector2.INF:
-		point = _find_ground_near(x, search_radius * 3.0, false)
-	return point
+##Probes from several heights, because in underground sections the first
+##surface under the world top is a ceiling, not a floor.
+func _find_ground_flexible(x: float, search_radius: float, min_normal_y: float = -0.5) -> Vector2:
+	var starts: Array[float] = [
+		_world.position.y - 100.0, player.global_position.y, -100.0, 0.0, 100.0, 300.0, 500.0
+	]
+	for from_y in starts:
+		var point := _find_ground_near(x, search_radius, true, from_y, min_normal_y)
+		if point != Vector2.INF:
+			return point
+	for from_y in starts:
+		var point := _find_ground_near(x, search_radius * 3.0, false, from_y, min_normal_y)
+		if point != Vector2.INF:
+			return point
+	return Vector2.INF
 
 
 ##Scans a horizontal window for walkable ground. Used to place springs, badniks,
 ##checkpoints and the goal without hard-coding coordinates into the demo level.
 ##Probes start at [param x] and expand outwards, so the closest valid ground wins.
-func _find_ground_near(x: float, search_radius: float, require_flat: bool) -> Vector2:
+func _find_ground_near(x: float, search_radius: float, require_flat: bool,
+		from_y: float = NAN, min_normal_y: float = -0.5) -> Vector2:
+	if is_nan(from_y):
+		from_y = _world.position.y - 100.0
 	var steps := maxi(3, int(search_radius / 16.0) * 2 + 1)
 	var offsets: Array[float] = []
 	for i in steps:
@@ -438,15 +465,15 @@ func _find_ground_near(x: float, search_radius: float, require_flat: bool) -> Ve
 	offsets.sort_custom(func(a: float, b: float) -> bool: return absf(a) < absf(b))
 	for offset in offsets:
 		var probe_x := x + offset
-		var hit := _ground_at(probe_x, _world.position.y - 100.0)
+		var hit := _ground_at(probe_x, from_y)
 		if hit.is_empty():
 			continue
 		var normal: Vector2 = hit.get("normal", Vector2.UP)
-		if normal.y > -0.5:
+		if normal.y > min_normal_y:
 			continue
 		if require_flat:
-			var left := _ground_at(probe_x - 12.0, _world.position.y - 100.0)
-			var right := _ground_at(probe_x + 12.0, _world.position.y - 100.0)
+			var left := _ground_at(probe_x - 12.0, from_y)
+			var right := _ground_at(probe_x + 12.0, from_y)
 			if left.is_empty() or right.is_empty():
 				continue
 			var lh: float = left.get("position", Vector2.ZERO).y
