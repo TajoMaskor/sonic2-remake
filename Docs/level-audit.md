@@ -57,14 +57,19 @@ coarse solid approximation and the visual layers are sparse decoration. It means
 some collision is invisible, not that it is wrong; spots that actually block the
 player are listed below.
 
-## Autopilot run (right + jump when blocked + spindash)
+## Autopilot run (right + jump when blocked + spindash + rollback)
 
-The bot passes the 48 px steps at x≈1000, 1096, 2808 and 2936 by jumping, and
-gets permanently blocked around **x≈4720, y≈-90** (a closed shaft; the exit is
-above jump height). Max reached x = 4720 out of the goal at x = 5684.
-No deaths before that point.
+The bot passes the 48 px steps at x≈1000, 1096, 2808 and 2936 by jumping,
+gets permanently blocked around **x≈4720, y≈-90** and maxes out at
+**x = 4726** out of the goal at x = 5684. No deaths before that point.
+
+A rollback heuristic (run left for 1.2 s when blocked for 6 s) is also in
+`level_run.gd`; it re-enters the shaft from different heights but cannot get
+out, so this is a level-geometry dead end, not a tuning problem.
 
 Known blockers to look at manually:
 
-- x≈4720: shaft with a wall on the right and a ledge above jump height.
-- Later route beyond x≈4720 is unverified because the bot cannot pass this point.
+- x≈4720: closed shaft. The right wall spans several tiles and the only
+  openings are higher than the jump height, so once the player drops in there
+  is no way back up.
+- The route beyond x≈4720 is unverified because the bot cannot pass this point.

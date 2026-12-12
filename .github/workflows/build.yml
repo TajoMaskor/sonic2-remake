@@ -48,6 +48,9 @@ jobs:
       - name: Run headless smoke test
         run: godot --headless --fixed-fps 60 --path . res://Game/tools/SmokeTest.tscn
 
+      - name: Run headless flow test
+        run: godot --headless --fixed-fps 60 --path . res://Game/tools/FlowTest.tscn
+
       # The godot-ci image ships a standard Android debug keystore at
       # /root/debug.keystore. Point the preset at it so signing never depends
       # on editor settings being picked up correctly.

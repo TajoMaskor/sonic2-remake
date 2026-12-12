@@ -18,6 +18,8 @@ var _stuck: float = 0.0
 var _jump_hold: float = 0.0
 var _jump_cooldown: float = 0.0
 var _dash_cycle: float = 0.0
+var _reverse_time: float = 0.0
+var _recoveries: int = 0
 var _log_timer: float = 0.0
 var _stuck_spots: Array[Vector2] = []
 var _deaths: int = 0
@@ -77,9 +79,20 @@ func _physics_process(delta: float) -> void:
 		_stuck_spots.append(player.global_position)
 		print("[RUN] blocked at %s t=%.1f" % [str(player.global_position), _t])
 
-	#Hold right forever.
-	Input.action_press(&"right")
-
+	#Hold right forever, unless a recovery rollback is running.
+	if _stuck > 6.0 and _reverse_time <= 0.0:
+		_reverse_time = 1.2
+		_recoveries += 1
+		_stuck = 0.0
+		print("[RUN] recovery #%d: backing up at %s t=%.1f" % [
+			_recoveries, str(player.global_position), _t])
+	if _reverse_time > 0.0:
+		_reverse_time -= delta
+		Input.action_release(&"right")
+		Input.action_press(&"left")
+	else:
+		Input.action_release(&"left")
+		Input.action_press(&"right")
 	#Jump when blocked, with a cooldown so the input is released between jumps.
 	_jump_cooldown = maxf(0.0, _jump_cooldown - delta)
 	if _stuck > STUCK_TIME and _jump_cooldown <= 0.0:
