@@ -1,6 +1,11 @@
 extends VisibleOnScreenNotifier2D
 ##Basic object that will make sure it is not onscreen at any given moment, for panning the camera to
 ##fit a certain area.
+##
+##Limits are recomputed from *all* stops currently on screen instead of
+##save/restore pairs. The old approach stored the previous value in a single int
+##per side, so overlapping stops (or a stop exiting on the other side of the
+##camera) wrote 0 back into the camera limits and made the camera jump.
 class_name CamStop
 
 ##The target [Camera2D] which will be limited.
@@ -10,49 +15,77 @@ class_name CamStop
 ##If enabled, this [CamStop] will limit the camera's vertical movement.
 @export var limit_y:bool = true
 
-var orig_limit_top:int
-var orig_limit_bottom:int
-var orig_limit_left:int
-var orig_limit_right:int
+#Camera instance id -> the stops currently limiting it.
+static var _active_stops:Dictionary = {}
+#Camera instance id -> its limits before any stop was applied.
+static var _original_limits:Dictionary = {}
+
 
 func _ready() -> void:
 	if not is_instance_valid(target):
 		push_warning("No valid target set for CamStop ", name, "!")
 		return
 	
-	connect(&"screen_entered", set_bounds)
-	connect(&"screen_exited", clear_bounds)
+	connect(&"screen_entered", _on_screen_entered)
+	connect(&"screen_exited", _on_screen_exited)
 
-#A note on position smoothing: I've found that this is something configured camera-side, which if handled
-#here could end up being very messy. So this node only works with "snapped" values, and then if you want 
-#smooth transitions, turn on position smoothing on the Camera2D itself
 
-func set_bounds() -> void:
-	if limit_x and not is_equal_approx(target.global_position.x, global_position.x):
-		if target.global_position.x > global_position.x:
-			orig_limit_left = target.limit_left
-			target.limit_left = int(global_position.x + rect.position.x + rect.size.x)
-		else:
-			orig_limit_right = target.limit_right
-			target.limit_right = int(global_position.x + rect.position.x)
+func _on_screen_entered() -> void:
+	var id:int = target.get_instance_id()
+	if not _original_limits.has(id):
+		_original_limits[id] = {
+			"left": target.limit_left,
+			"right": target.limit_right,
+			"top": target.limit_top,
+			"bottom": target.limit_bottom,
+		}
+	var stops:Array = _active_stops.get(id, [])
+	if not stops.has(self):
+		stops.append(self)
+	_active_stops[id] = stops
+	_recompute(id)
+
+
+func _on_screen_exited() -> void:
+	var id:int = target.get_instance_id()
+	var stops:Array = _active_stops.get(id, [])
+	stops.erase(self)
+	_active_stops[id] = stops
+	_recompute(id)
+
+
+##Reapply every active stop on top of the camera's original limits.
+static func _recompute(id:int) -> void:
+	if not _original_limits.has(id):
+		return
 	
-	if limit_y and not is_equal_approx(target.global_position.y, global_position.y):
-		if target.global_position.y < global_position.y:
-			orig_limit_bottom = target.limit_bottom 
-			target.limit_bottom = int(global_position.y + rect.position.y)
-		else:
-			orig_limit_top = target.limit_top
-			target.limit_top = int(global_position.y + rect.position.y + rect.size.y)
-
-func clear_bounds() -> void:
-	if limit_x and not is_equal_approx(target.global_position.x, global_position.x):
-		if target.global_position.x > global_position.x:
-			target.limit_left = orig_limit_left
-		else:
-			target.limit_right = orig_limit_right
+	var camera := instance_from_id(id) as Camera2D
+	if camera == null:
+		_original_limits.erase(id)
+		_active_stops.erase(id)
+		return
 	
-	if limit_y and not is_equal_approx(target.global_position.y, global_position.y):
-		if target.global_position.y < global_position.y:
-			target.limit_bottom = orig_limit_bottom
-		else:
-			target.limit_top = orig_limit_top
+	var original:Dictionary = _original_limits[id]
+	var left:int = original["left"]
+	var right:int = original["right"]
+	var top:int = original["top"]
+	var bottom:int = original["bottom"]
+	
+	for stop in _active_stops.get(id, []):
+		if not is_instance_valid(stop) or not is_instance_valid(stop.target):
+			continue
+		if stop.limit_x:
+			if camera.global_position.x > stop.global_position.x:
+				left = maxi(left, int(stop.global_position.x + stop.rect.position.x + stop.rect.size.x))
+			else:
+				right = mini(right, int(stop.global_position.x + stop.rect.position.x))
+		if stop.limit_y:
+			if camera.global_position.y < stop.global_position.y:
+				bottom = mini(bottom, int(stop.global_position.y + stop.rect.position.y))
+			else:
+				top = maxi(top, int(stop.global_position.y + stop.rect.position.y + stop.rect.size.y))
+	
+	camera.limit_left = left
+	camera.limit_right = right
+	camera.limit_top = top
+	camera.limit_bottom = bottom
