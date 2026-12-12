@@ -9,6 +9,8 @@ extends Node
 const SPRING_SCRIPT := preload("res://Game/scripts/spring.gd")
 const BADNIK_SCRIPT := preload("res://Game/scripts/badnik.gd")
 const SCATTERED_SCRIPT := preload("res://Game/scripts/scattered_ring.gd")
+const ITEM_BOX_SCRIPT := preload("res://Demo/global_objects/item_monitor/item_box.gd")
+const ITEM_BOX_SCENE := preload("res://Demo/global_objects/item_monitor/item_box.tscn")
 
 var main: Node
 var player: MoonCastPlayer2D
@@ -31,6 +33,9 @@ var _damage_tested: bool = false
 var _damage_ok: bool = false
 var _loop_ok: bool = false
 var _authored_rings: int = 0
+var _box_tested: bool = false
+var _box_ok: bool = false
+var _rings_before_box: int = 0
 
 
 func _ready() -> void:
@@ -82,6 +87,10 @@ func _physics_process(delta: float) -> void:
 
 	if _stuck_time > 4.0:
 		print("[SMOKE] STUCK at ", player.global_position)
+		print("[SMOKE] DIAG paused=%s phys_proc=%s vvel=%.2f fvel=%.2f on_floor=%s pgrounded=%s vel=%s" % [
+			str(get_tree().paused), str(player.is_physics_processing()),
+			player.physics.vertical_velocity, player.physics.forward_velocity,
+			str(player.is_on_floor()), str(player.physics.is_grounded), str(player.velocity)])
 		get_tree().quit(2)
 		return
 
@@ -136,6 +145,26 @@ func _physics_process(delta: float) -> void:
 			_damage_ok = true
 			print("[SMOKE] damage+scatter OK scattered=", scattered)
 
+	#Item box: spawn one right above the player and roll into it.
+	if _time > 5.0 and not _box_tested:
+		_box_tested = true
+		var box := ITEM_BOX_SCENE.instantiate()
+		box.set(&"mode", 2) #TenRings
+		manager.level.add_child(box)
+		box.global_position = player.global_position + Vector2(0.0, -48.0)
+		_rings_before_box = manager.rings
+		#Just under the box: overlaps the detection circle without being wedged
+		#inside the solid monitor.
+		player.global_position = box.global_position + Vector2(0.0, 32.0)
+		player.velocity = Vector2.ZERO
+		player.physics.is_rolling = true
+		_stuck_time = 0.0
+		print("[SMOKE] item box test at ", box.global_position, " player ", player.global_position)
+	elif _box_tested and not _box_ok and _time > 5.3:
+		if manager.rings >= _rings_before_box + 10:
+			_box_ok = true
+			print("[SMOKE] item box reward OK rings=", manager.rings)
+
 	if _time > 13.0 and not _loop_tested and manager.loop_spawned:
 		_loop_tested = true
 		player.global_position = manager.loop_position + Vector2(0.0, manager.loop_radius_used)
@@ -173,6 +202,7 @@ func _finish() -> void:
 		"ring_collect": _ring_ok,
 		"spring_launch": _spring_ok,
 		"damage_scatter": _damage_ok,
+		"item_box": _box_ok,
 		"loop_ride": _loop_ok,
 		"level_clear": manager.cleared,
 	}

@@ -43,6 +43,8 @@ var death_y: float = 4000.0
 var _player_id: int = 0
 var _last_ring_db: int = 0
 var _blink_time: float = 0.0
+var _speed_shoes_time: float = 0.0
+var _base_top_speed: float = 0.0
 var _audio: AudioStreamPlayer
 var _world: Rect2 = Rect2()
 
@@ -97,6 +99,13 @@ func _physics_process(delta: float) -> void:
 		if invuln == 0.0:
 			player.modulate.a = 1.0
 
+	if _speed_shoes_time > 0.0:
+		_speed_shoes_time -= delta
+		if _speed_shoes_time <= 0.0:
+			_speed_shoes_time = 0.0
+			player.physics.ground_top_speed = _base_top_speed
+			toast.emit("SPEED DOWN", 0.8)
+
 	if not dead and not cleared and player.global_position.y > death_y:
 		_die()
 
@@ -122,6 +131,32 @@ func add_ring(amount: int = 1) -> void:
 
 func add_score(amount: int) -> void:
 	score += amount
+	state_changed.emit()
+
+
+##Reward from a monitor: extra life.
+func give_extra_life() -> void:
+	lives += 1
+	_play(SFX_GOAL, -4.0)
+	toast.emit("1 UP!", 1.0)
+	state_changed.emit()
+
+
+##Reward from a monitor: shield, implemented as a longer hurt protection.
+func give_shield(duration: float = 8.0) -> void:
+	invuln = maxf(invuln, duration)
+	_blink_time = 0.0
+	toast.emit("SHIELD!", 1.0)
+	state_changed.emit()
+
+
+##Reward from a monitor: temporary top speed increase.
+func give_speed_shoes(duration: float = 10.0) -> void:
+	if _speed_shoes_time <= 0.0 and is_instance_valid(player):
+		_base_top_speed = player.physics.ground_top_speed
+		player.physics.ground_top_speed *= 1.5
+	_speed_shoes_time = maxf(_speed_shoes_time, duration)
+	toast.emit("SPEED UP!", 1.0)
 	state_changed.emit()
 
 

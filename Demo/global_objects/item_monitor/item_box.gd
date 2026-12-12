@@ -32,47 +32,66 @@ const sprite_speedshoes:Texture2D = preload("res://Demo/global_objects/item_moni
 @onready var item_sprite:Sprite2D = $"ItemType"
 
 func _ready() -> void:
-	connect(&"body_entered", detect_player)
-	
 	set_physics_process(true)
 	
 	if popped:
-		pop_monitor()
+		#Pre-popped in the level: show the broken shell, grant nothing.
+		box_sprite.texture = sprite_box_broken
+		item_sprite.hide()
+		set_physics_process(false)
 	else:
 		un_pop_monitor()
 
-func detect_player(body:Node2D) -> void:
-	if body is MoonCastPlayer2D:
-		
-		var player:MoonCastPlayer2D = body as MoonCastPlayer2D
-		
-		if not player:
-			push_error("Cast Failed!")
-			return
-		
-		if not popped and (player.physics.is_rolling or player.physics.is_jumping):
-			
-			var approach_dot:float = absf(up_direction.dot(player.velocity.normalized()))
-			
-			if not player.physics.is_grounded and approach_dot > 0.5:
-				#send the player up if they were approaching from above
-				player.physics.vertical_velocity = -player.physics.vertical_velocity
-			
-			pop_monitor()
-		else:
-			#stay solid
-			
-			pass
-	else:
-		#stay solid
-		pass
+func _physics_process(_delta:float) -> void:
+	if popped:
+		return
+	#Poll overlaps instead of body_entered: the box is solid, so a player can
+	#already overlap it (eg. standing on top) before they start jumping.
+	for body in get_overlapping_bodies():
+		if body is MoonCastPlayer2D:
+			_try_hit(body as MoonCastPlayer2D)
 
-func pop_monitor() -> void:
+func _try_hit(player:MoonCastPlayer2D) -> void:
+	if not (player.physics.is_rolling or player.physics.is_jumping):
+		return
+	
+	var approach_dot:float = absf(up_direction.dot(player.velocity.normalized()))
+	
+	if not player.physics.is_grounded and approach_dot > 0.5:
+		#send the player up if they were approaching from above
+		player.physics.vertical_velocity = -player.physics.vertical_velocity
+	
+	pop_monitor(player)
+
+func pop_monitor(collector:MoonCastPlayer2D = null) -> void:
+	if popped:
+		return
 	print("Item box ", name, " popped")
 	popped = true
 	box_sprite.texture = sprite_box_broken
 	item_sprite.hide()
-	set_deferred(&"process_mode", Node.PROCESS_MODE_DISABLED)
+	
+	if collector != null:
+		_give_reward()
+	
+	#Break apart: fade out and remove the solid body as well as the area.
+	var tween:Tween = create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 0.25)
+	tween.tween_callback(queue_free)
+
+func _give_reward() -> void:
+	var manager := get_tree().get_first_node_in_group(&"game_manager")
+	if manager == null:
+		return
+	match mode:
+		BoxMode.OneUp:
+			manager.give_extra_life()
+		BoxMode.TenRings:
+			manager.add_ring(10)
+		BoxMode.BasicShield:
+			manager.give_shield()
+		BoxMode.SpeedShoes:
+			manager.give_speed_shoes()
 
 func un_pop_monitor() -> void:
 	popped = false
