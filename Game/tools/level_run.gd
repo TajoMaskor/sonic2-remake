@@ -25,6 +25,8 @@ var _stuck_spots: Array[Vector2] = []
 var _deaths: int = 0
 var _was_dead: bool = false
 var _map_dumped: bool = false
+var _last_ground_pos: Vector2 = Vector2.ZERO
+var _trace_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -46,7 +48,16 @@ func _physics_process(delta: float) -> void:
 
 	if _was_dead and not manager.dead:
 		_deaths += 1
+		_progress_x = player.global_position.x
+		_stuck = 0.0
+		_reverse_time = 0.0
 		print("[RUN] respawn after death #%d at t=%.1f" % [_deaths, _t])
+	elif manager.dead and not _was_dead:
+		print("[RUN] died at %s t=%.1f rings=%d vel=%s vvel=%.2f on_floor=%s last_ground=%s" % [
+			str(player.global_position), _t, manager.rings,
+			str(player.velocity), player.physics.vertical_velocity, str(player.is_on_floor()),
+			str(_last_ground_pos)])
+		_report_nearby_hazards()
 	_was_dead = manager.dead
 
 	if manager.cleared:
@@ -65,6 +76,8 @@ func _physics_process(delta: float) -> void:
 	var x := player.global_position.x
 	if x > _max_x:
 		_max_x = x
+	if player.physics.is_grounded:
+		_last_ground_pos = player.global_position
 
 	#No progress: the player has not advanced past the last reached x for a while.
 	if x > _progress_x + 1.0:
@@ -125,6 +138,27 @@ func _physics_process(delta: float) -> void:
 		print("[RUN] t=%.1f pos=(%.1f,%.1f) max_x=%.1f grounded=%s gsp=%.2f" % [
 			_t, x, player.global_position.y, _max_x,
 			str(player.physics.is_grounded), player.physics.ground_velocity])
+
+	#Trace the fall after the patched shaft, to see where the floor is missed.
+	_trace_timer += delta
+	if _trace_timer >= 0.1 and x > 4800.0 and player.global_position.y > -250.0:
+		_trace_timer = 0.0
+		print("[RUN] trace pos=(%.1f,%.1f) vel=%s vvel=%.2f on_floor=%s" % [
+			x, player.global_position.y, str(player.velocity),
+			player.physics.vertical_velocity, str(player.is_on_floor())])
+
+
+##Print game hazards near the death spot, to tell enemies from pits.
+func _report_nearby_hazards() -> void:
+	for node in manager.level.find_children("*", "", true, false):
+		var script: Script = node.get_script() as Script
+		if script == null or not (node is Node2D):
+			continue
+		if script.resource_path.ends_with("badnik.gd") or script.resource_path.ends_with("spring.gd"):
+			var dist := (node as Node2D).global_position.distance_to(player.global_position)
+			if dist < 220.0:
+				print("[RUN]   nearby %s at %s (%.0f px)" % [
+					script.resource_path.get_file(), str((node as Node2D).global_position), dist])
 
 
 func _dump_stuck() -> void:

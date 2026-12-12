@@ -28,8 +28,22 @@ func _ready() -> void:
 	print("[AUDIT] world=", _world)
 
 	_scan_floor()
+	_detail_scan()
 	_compare_cells(tm)
 	get_tree().quit(0)
+
+
+##Optional fine scan around DETAIL_X (env) to inspect a hole found by the runner.
+func _detail_scan() -> void:
+	var detail: String = OS.get_environment("DETAIL_X")
+	if detail == "":
+		return
+	var center_x := float(detail)
+	var line := ""
+	for dx in range(-80, 81, 2):
+		var y := _ground_y(center_x + dx)
+		line += "%d:%s " % [dx, "INF" if y == INF else str(int(y))]
+	print("[AUDIT] detail around %.0f: %s" % [center_x, line])
 
 
 func _ground_y(x: float) -> float:
@@ -49,6 +63,8 @@ func _scan_floor() -> void:
 	var prev_y: float = INF
 	var prev_x: float = _world.position.x
 	var gap_start: float = NAN
+	var deep_start: float = NAN
+	var deep_min_y: float = 0.0
 	var climb: Array = []
 	var drops: int = 0
 	var x := _world.position.x
@@ -61,6 +77,15 @@ func _scan_floor() -> void:
 			if not is_nan(gap_start):
 				print("[AUDIT] GAP x=%.0f..%.0f (%.0f px)" % [gap_start, x, x - gap_start])
 				gap_start = NAN
+			#Very low floor = a death pit once the player falls below death_y.
+			if y > 400.0:
+				if is_nan(deep_start):
+					deep_start = x
+					deep_min_y = y
+				deep_min_y = maxf(deep_min_y, y)
+			elif not is_nan(deep_start):
+				print("[AUDIT] DEATH PIT x=%.0f..%.0f lowest_y=%.0f" % [deep_start, x, deep_min_y])
+				deep_start = NAN
 			if prev_y != INF:
 				if prev_y - y > 24.0: #surface went up -> wall / step
 					climb.append([prev_x, y, prev_y - y])
@@ -71,6 +96,8 @@ func _scan_floor() -> void:
 		x += STEP
 	if not is_nan(gap_start):
 		print("[AUDIT] GAP x=%.0f..%.0f (%.0f px)" % [gap_start, _world.end.x, _world.end.x - gap_start])
+	if not is_nan(deep_start):
+		print("[AUDIT] DEATH PIT x=%.0f..%.0f lowest_y=%.0f" % [deep_start, _world.end.x, deep_min_y])
 
 	#Merge consecutive climb samples into wall runs.
 	var run_start: float = NAN

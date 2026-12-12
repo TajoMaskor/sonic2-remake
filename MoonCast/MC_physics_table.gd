@@ -145,6 +145,10 @@ const perf_slope:StringName = &"Ground Angle"
 @export var air_drag_effect:float = 0.031 #TODO: (x >> 2) / subpixel
 ##How much the player will fall in the air each physics frame.
 @export var air_gravity_strength:float = (56.0 / subpixel)
+##Maximum falling speed (same per-frame units as the other speeds). Without a
+##terminal velocity a long fall moves more than a tile per frame and can tunnel
+##through thin collision polygons.
+@export var max_fall_speed:float = 16.0
 
 @export_group("Roll", "rolling_")
 ##The minimum speed the player must be moving in order to initiate a roll.
@@ -539,6 +543,8 @@ func process_air_input(acceleration:float, input_dot:float) -> void:
 ##Apply gravity to the player.
 func process_apply_gravity() -> void:
 	vertical_velocity -= air_gravity_strength
+	#Terminal velocity, so a long fall cannot tunnel through thin floors.
+	vertical_velocity = maxf(vertical_velocity, -max_fall_speed)
 
 ##Apply air drag to the player. This makes it so that the player moves at a slightly 
 ##slower horizontal speed when jumping up, before hitting the [jump_short_limit].

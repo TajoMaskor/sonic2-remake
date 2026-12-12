@@ -353,17 +353,16 @@ func _decorate_level() -> void:
 			checkpoint_node.global_position = point + Vector2(0.0, -16.0)
 			checkpoints_spawned += 1
 
-	# Goal sign near the end of the level (scan left until solid ground is found)
-	var goal_point := _find_ground_near(_world.end.x - 100.0, 900.0, false)
-	if goal_point == Vector2.INF:
-		goal_point = _find_ground_near(_world.position.x + width * 0.9, 600.0, false)
-	if goal_point != Vector2.INF:
-		var goal := GOAL_SCENE.instantiate()
-		level.add_child(goal)
-		goal.global_position = goal_point + Vector2(0.0, -14.0)
-		goal_spawned = true
-		goal_position = goal.global_position
-		print("[LEVEL] goal at ", goal.global_position)
+	# Goal sign near the end of the level, on the lower route. The upper ledge
+	# is not reachable without a redesign, and ray probes from _ready are not
+	# reliable in every column, so the finish sits on the bridge that was added
+	# to the lower route (top of cells y=3 -> world y=48).
+	var goal := GOAL_SCENE.instantiate()
+	level.add_child(goal)
+	goal.global_position = Vector2(_world.end.x - 160.0, 48.0 - 14.0)
+	goal_spawned = true
+	goal_position = goal.global_position
+	print("[LEVEL] goal at ", goal.global_position)
 
 	# Optional loop-the-loop on a flat stretch
 	var loop_x := _find_flat_stretch(start_x + width * 0.5, width * 0.35, 70.0)
