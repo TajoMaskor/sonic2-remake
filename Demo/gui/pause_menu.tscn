@@ -1,11 +1,11 @@
 [gd_scene load_steps=11 format=3 uid="uid://dgbkwdyscsahk"]
 
 [ext_resource type="Script" uid="uid://bs65vxrvd54pr" path="res://Demo/gui/pause_menu.gd" id="1_opu2g"]
-[ext_resource type="FontFile" uid="uid://dj7adu3cf3vuc" path="res://Demo/gui/fonts_and_text/Rodin-Bold.ttf" id="2_67olp"]
+[ext_resource type="FontFile" uid="uid://cuduadjbvhx01" path="res://Demo/gui/fonts_and_text/Rodin-Bold.ttf" id="2_67olp"]
 [ext_resource type="Theme" uid="uid://cc45jjppij0nc" path="res://Demo/gui/pause_menu_buttons.tres" id="2_j3bkn"]
-[ext_resource type="AudioStream" uid="uid://brx6w374bgcc2" path="res://Demo/audio/gui/Dreamcast Sounds/SELECT.wav" id="2_xqvs1"]
-[ext_resource type="AudioStream" uid="uid://d2eghet26sb7y" path="res://Demo/audio/gui/Dreamcast Sounds/CONFIRMATION.wav" id="3_py2i4"]
-[ext_resource type="AudioStream" uid="uid://buepbxvb6tmfo" path="res://Demo/audio/gui/Dreamcast Sounds/BACK.wav" id="4_mmtby"]
+[ext_resource type="AudioStream" uid="uid://brv7klshrw7av" path="res://Demo/audio/gui/Dreamcast Sounds/SELECT.wav" id="2_xqvs1"]
+[ext_resource type="AudioStream" uid="uid://b58p3kav6rvyw" path="res://Demo/audio/gui/Dreamcast Sounds/CONFIRMATION.wav" id="3_py2i4"]
+[ext_resource type="AudioStream" uid="uid://jplf5g760njg" path="res://Demo/audio/gui/Dreamcast Sounds/BACK.wav" id="4_mmtby"]
 
 [sub_resource type="Theme" id="Theme_mu0qj"]
 Button/fonts/font = ExtResource("2_67olp")

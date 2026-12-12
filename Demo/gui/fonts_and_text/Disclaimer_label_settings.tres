@@ -1,6 +1,6 @@
 [gd_resource type="LabelSettings" load_steps=2 format=3 uid="uid://bn8k114i30be4"]
 
-[ext_resource type="FontFile" uid="uid://c2fg6pxtsqhft" path="res://Demo/gui/fonts_and_text/Rodin-Italic.ttf" id="1_7lxxf"]
+[ext_resource type="FontFile" uid="uid://d16dokek0xu87" path="res://Demo/gui/fonts_and_text/Rodin-Italic.ttf" id="1_7lxxf"]
 
 [resource]
 line_spacing = 1.0

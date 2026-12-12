@@ -1,8 +1,8 @@
 [gd_scene load_steps=8 format=3 uid="uid://b63ecpfrllawj"]
 
 [ext_resource type="Script" uid="uid://ympo46hlihht" path="res://Demo/gui/main_menu.gd" id="1_6uy4f"]
-[ext_resource type="Texture2D" uid="uid://7xu3jkqjgesn" path="res://MoonCast/assets/wingedver.svg" id="1_t4b0w"]
-[ext_resource type="Texture2D" uid="uid://l7qvh7h3lhg1" path="res://Demo/gui/dream.png" id="2_bqp32"]
+[ext_resource type="Texture2D" uid="uid://yr8pcivu5s6m" path="res://MoonCast/assets/wingedver.svg" id="1_t4b0w"]
+[ext_resource type="Texture2D" uid="uid://cftnc2aqua2g8" path="res://Demo/gui/dream.png" id="2_bqp32"]
 [ext_resource type="VideoStream" uid="uid://car4rf6aacmp0" path="res://video/Splash.ogv" id="2_vkh7x"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ee8e"]
@@ -111,9 +111,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_6uy4f")
-main_2D = "uid://bytxq44ex4la0"
-test_2D = "uid://l6j7c0hm73c"
-test_3D = "uid://cevdou1y8kc5k"
+main_2D = "res://Game/scenes/Main.tscn"
+test_2D = ""
+test_3D = ""
 
 [node name="intro_video" type="VideoStreamPlayer" parent="."]
 z_index = 2

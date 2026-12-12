@@ -1,6 +1,6 @@
 [gd_resource type="AtlasTexture" load_steps=2 format=3 uid="uid://bit2e60tmg8mu"]
 
-[ext_resource type="Texture2D" uid="uid://4cgokjbonp65" path="res://Demo/player/mooncast_sonic_2d/spritesheet_moon.png" id="1_vewqc"]
+[ext_resource type="Texture2D" uid="uid://b7focxlddt2ve" path="res://Demo/player/mooncast_sonic_2d/spritesheet_moon.png" id="1_vewqc"]
 
 [resource]
 atlas = ExtResource("1_vewqc")

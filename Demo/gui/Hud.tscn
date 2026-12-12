@@ -4,8 +4,8 @@
 [ext_resource type="Script" uid="uid://cxqx2gqwq1nn2" path="res://Demo/gui/hud.gd" id="1_4yg4n"]
 [ext_resource type="LabelSettings" uid="uid://bn8k114i30be4" path="res://Demo/gui/fonts_and_text/Disclaimer_label_settings.tres" id="3_2ok7i"]
 [ext_resource type="LabelSettings" uid="uid://das3ndyn8rdyn" path="res://Demo/gui/fonts_and_text/Hud_info_label_settings.tres" id="3_mvpr0"]
-[ext_resource type="Texture2D" uid="uid://dcd3qxe71wrjq" path="res://Demo/gui/icon.png" id="3_p7vns"]
-[ext_resource type="FontFile" uid="uid://bpfhcx0t0nlo7" path="res://Demo/gui/fonts_and_text/GreenHillSans.ttf" id="4_mvpr0"]
+[ext_resource type="Texture2D" uid="uid://b4cgjoxrucrgw" path="res://Demo/gui/icon.png" id="3_p7vns"]
+[ext_resource type="FontFile" uid="uid://b2tvlxj4x75sb" path="res://Demo/gui/fonts_and_text/GreenHillSans.ttf" id="4_mvpr0"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_xw3gi"]
 font_size = 7

@@ -1,9 +1,9 @@
 [gd_scene load_steps=12 format=3 uid="uid://bgfhovmrj5mn1"]
 
 [ext_resource type="PackedScene" uid="uid://x0bop1i17eyt" path="res://Demo/player/mooncast_sonic_2d/mrmooncastmouse.tscn" id="1_16eif"]
-[ext_resource type="Texture2D" uid="uid://bfxhgikdlju4r" path="res://Demo/levels/test_3d/3DtestLevel/Textures/backdropgrid.png" id="1_vra77"]
+[ext_resource type="Texture2D" uid="uid://ced1ggk2xxj7g" path="res://Demo/levels/test_3d/3DtestLevel/Textures/backdropgrid.png" id="1_vra77"]
 [ext_resource type="Script" uid="uid://duft4hid3q220" path="res://Framework/2Dobjects/slope_inator.gd" id="2_16eif"]
-[ext_resource type="Texture2D" uid="uid://dlqbd5s6eq0b1" path="res://Demo/levels/test_3d/3DtestLevel/Textures/grid.png" id="3_uqk27"]
+[ext_resource type="Texture2D" uid="uid://bq4o8ijkkhgt8" path="res://Demo/levels/test_3d/3DtestLevel/Textures/grid.png" id="3_uqk27"]
 [ext_resource type="Texture2D" uid="uid://llwc515n82ec" path="res://Demo/levels/demo_2d/parallax_layers/water.tres" id="4_43t7u"]
 [ext_resource type="PackedScene" uid="uid://c5or4rx5y00el" path="res://Demo/levels/demo_2d/2d_background.tscn" id="5_04744"]
 

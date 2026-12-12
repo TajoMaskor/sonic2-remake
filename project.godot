@@ -13,13 +13,13 @@ config_version=5
 config/name="Sonic 2 Remake - Mobile Prototype"
 config/description="Classic 360-degree speed platformer prototype built on the open-source MoonCast engine (Godot 4)."
 config/version="0.1.0"
-run/main_scene="res://Game/scenes/Main.tscn"
+run/main_scene="res://Demo/gui/main_menu.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.4", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0.572549, 0.780392, 1)
 boot_splash/fullsize=false
-boot_splash/image="uid://eafx8rhd3haw"
-config/icon="uid://0ym8sn1yp7br"
+boot_splash/image="res://mooncastsplash.png"
+config/icon="res://icon.svg"
 
 [autoload]
 

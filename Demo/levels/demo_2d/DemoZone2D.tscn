@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://x0bop1i17eyt" path="res://Demo/player/mooncast_sonic_2d/mrmooncastmouse.tscn" id="1_37ogv"]
 [ext_resource type="Script" uid="uid://bp5ip1imqh788" path="res://Framework/abilities/bonus/gravity_control.gd" id="2_7smwi"]
 [ext_resource type="Script" uid="uid://chxrofx7moh6c" path="res://Framework/abilities/debug_mode.gd" id="2_u7ekt"]
-[ext_resource type="AudioStream" uid="uid://bsyrudqmb1xps" path="res://Demo/audio/Music/2DStage.ogg" id="5_867ew"]
+[ext_resource type="AudioStream" uid="uid://d3x1t1ox62flq" path="res://Demo/audio/Music/2DStage.ogg" id="5_867ew"]
 [ext_resource type="PackedScene" uid="uid://c5or4rx5y00el" path="res://Demo/levels/demo_2d/2d_background.tscn" id="6_762on"]
 [ext_resource type="TileSet" uid="uid://ci6t4vh0uto8w" path="res://Demo/levels/demo_2d/demo_zone_tiles.tres" id="7_hbk0i"]
 [ext_resource type="Script" uid="uid://o84e4e42eqpa" path="res://Framework/2Dobjects/camera_pan_limiter.gd" id="8_a8hy1"]

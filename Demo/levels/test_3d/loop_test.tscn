@@ -2,9 +2,9 @@
 
 [ext_resource type="PackedScene" uid="uid://krbtabmdteja" path="res://Demo/player/mooncast_sonic_3d/player_3d.tscn" id="1_onlw1"]
 [ext_resource type="Script" uid="uid://chxrofx7moh6c" path="res://Framework/abilities/debug_mode.gd" id="2_grpl1"]
-[ext_resource type="Texture2D" uid="uid://qn0x1o53nsoq" path="res://Demo/levels/test_3d/LoopTest/1A1A1A1AONEAAAAAA_GreenHillDirt.png" id="3_up678"]
-[ext_resource type="Texture2D" uid="uid://cfv3xyvu2304j" path="res://Demo/levels/test_3d/LoopTest/1A1A1A1AONEAAAAAA_Grass_23-128x128.png" id="4_c6hcg"]
-[ext_resource type="Texture2D" uid="uid://dmmcb3gnhd0wy" path="res://Demo/levels/test_3d/LoopTest/1A1A1A1AONEAAAAAA_w1_grass001_dif.png" id="5_csuwf"]
+[ext_resource type="Texture2D" uid="uid://djolfyr3cj3qg" path="res://Demo/levels/test_3d/LoopTest/1A1A1A1AONEAAAAAA_GreenHillDirt.png" id="3_up678"]
+[ext_resource type="Texture2D" uid="uid://3pyubbalmrl3" path="res://Demo/levels/test_3d/LoopTest/1A1A1A1AONEAAAAAA_Grass_23-128x128.png" id="4_c6hcg"]
+[ext_resource type="Texture2D" uid="uid://63khxnstjtfe" path="res://Demo/levels/test_3d/LoopTest/1A1A1A1AONEAAAAAA_w1_grass001_dif.png" id="5_csuwf"]
 [ext_resource type="Script" uid="uid://dfdf7n6qbg748" path="res://Framework/abilities/bonus/modern_sonic/boost.gd" id="6_c6hcg"]
 
 [sub_resource type="Environment" id="Environment_grpl1"]
