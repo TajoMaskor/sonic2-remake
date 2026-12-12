@@ -1,0 +1,72 @@
+name: Build Android APK
+
+# Builds a debug APK in the cloud (no local Android SDK needed) and uploads it
+# as a workflow artifact. Also runs the headless gameplay smoke test first, so
+# a broken level/gimmick fails the build instead of producing a dead APK.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPORT_PRESET: Android Debug
+  APK_NAME: sonic2-remake-debug.apk
+
+jobs:
+  android:
+    name: Android debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # GitHub Actions overrides HOME for container jobs, while godot-ci keeps
+      # the export templates, editor settings, Android SDK path and the debug
+      # keystore under /root. Copy them into the job's HOME.
+      - name: Set up Godot export environment
+        run: |
+          mkdir -v -p ~/.config ~/.local/share/godot/export_templates
+          cp -a /root/.config/godot/. ~/.config/godot/ 2>/dev/null || true
+          cp -a /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/ 2>/dev/null || true
+          godot --version
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Run headless smoke test
+        run: godot --headless --fixed-fps 60 --path . res://Game/tools/SmokeTest.tscn
+
+      # The godot-ci image ships a standard Android debug keystore at
+      # /root/debug.keystore. Point the preset at it so signing never depends
+      # on editor settings being picked up correctly.
+      - name: Configure debug signing
+        run: |
+          sed -i 's@^keystore/debug=.*@keystore/debug="/root/debug.keystore"@' export_presets.cfg
+          sed -i 's@^keystore/debug_user=.*@keystore/debug_user="androiddebugkey"@' export_presets.cfg
+          sed -i 's@^keystore/debug_password=.*@keystore/debug_password="android"@' export_presets.cfg
+          grep -n '^keystore/' export_presets.cfg
+
+      - name: Export debug APK
+        run: |
+          mkdir -v -p build
+          godot --headless --path . --export-debug "$EXPORT_PRESET" "build/$APK_NAME"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonic2-remake-debug-apk
+          path: build/*.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Game/scripts/badnik.gd" id="1_badnik"]
+[ext_resource type="Texture2D" path="res://Game/assets/kenney/badnik_a.png" id="2_a"]
+[ext_resource type="Texture2D" path="res://Game/assets/kenney/badnik_b.png" id="3_b"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_badnik"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_b")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 6.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_badnik"]
+radius = 7.0
+
+[node name="Badnik" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_badnik")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -4)
+sprite_frames = SubResource("SpriteFrames_badnik")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_badnik")

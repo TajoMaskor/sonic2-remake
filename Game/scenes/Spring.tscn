@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/scripts/spring.gd" id="1_spring"]
+[ext_resource type="Texture2D" path="res://Game/assets/kenney/spring.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_spring"]
+size = Vector2(14, 6)
+
+[node name="Spring" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_spring")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("2_tex")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_spring")

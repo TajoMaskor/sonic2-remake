@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://chglp37434mf8"
+path="res://.godot/imported/ring.wav-dcada5a04ac142c360ee6ff530e4eed7.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/ring.wav"
+dest_files=["res://.godot/imported/ring.wav-dcada5a04ac142c360ee6ff530e4eed7.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

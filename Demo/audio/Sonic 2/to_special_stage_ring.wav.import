@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://0dg11xjiw6y3"
+path="res://.godot/imported/to_special_stage_ring.wav-b1bc3b6d9ad82bf5a40031a88d5dd465.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/to_special_stage_ring.wav"
+dest_files=["res://.godot/imported/to_special_stage_ring.wav-b1bc3b6d9ad82bf5a40031a88d5dd465.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

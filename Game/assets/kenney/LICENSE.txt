@@ -1,0 +1,12 @@
+Kenney asset pack files used in this prototype
+==============================================
+badnik_a.png, badnik_b.png  - "New Platformer Pack" (ladybug enemy) by Kenney
+spring.png                  - "Platformer Pack Remastered" (spring) by Kenney
+goal_flag_a.png, goal_flag_b.png - "New Platformer Pack" (flag) by Kenney
+
+License: CC0 1.0 Universal (public domain)
+https://creativecommons.org/publicdomain/zero/1.0/
+Source mirror: https://github.com/shorepine/kenney (assets by kenney.nl)
+
+Original engine demo art/audio comes from MoonCast (MIT-licensed engine,
+Sonic fan assets). See /README.md for the licensing notes.

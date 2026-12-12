@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://hrjfi665a4sy"
+path="res://.godot/imported/spindash_release.wav-9f2e2b45e70b1314031a2ffad49d9305.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/spindash_release.wav"
+dest_files=["res://.godot/imported/spindash_release.wav-9f2e2b45e70b1314031a2ffad49d9305.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

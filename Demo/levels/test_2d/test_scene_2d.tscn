@@ -1,0 +1,332 @@
+[gd_scene load_steps=31 format=3 uid="uid://l6j7c0hm73c"]
+
+[ext_resource type="Script" path="res://Demo/levels/test_2d/generated_polygon.gd" id="1_cngma"]
+[ext_resource type="Script" uid="uid://chxrofx7moh6c" path="res://Framework/abilities/debug_mode.gd" id="3_cngma"]
+[ext_resource type="PackedScene" uid="uid://fqh0i1dgi84m" path="res://Demo/player/classic_sonic/mrneedlemouse.tscn" id="3_nuj5t"]
+[ext_resource type="Texture2D" uid="uid://l7qvh7h3lhg1" path="res://Demo/gui/dream.png" id="7_2q626"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fahr2"]
+size = Vector2(790, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_51agt"]
+size = Vector2(474.549, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6cpsv"]
+size = Vector2(800, 500)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_drx2y"]
+size = Vector2(200, 237)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ttkpr"]
+size = Vector2(334.253, 20)
+
+[sub_resource type="Curve2D" id="Curve2D_cngma"]
+bake_interval = 25.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -3.05176e-05, -34, -8.55378, -8.52098, 8.55378, 8.52098, 8.99998, -9, 0, 0, 0, 0, 34, 0)
+}
+point_count = 3
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bdxha"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4tqnp"]
+size = Vector2(534, 20)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_c2r0n"]
+radius = 65.0
+height = 250.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2i3up"]
+size = Vector2(85, 265)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_biyhv"]
+size = Vector2(400, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r0dbk"]
+size = Vector2(89.0943, 20)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_h5hul"]
+radius = 11.9346
+height = 113.153
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_w552m"]
+radius = 14.0
+height = 158.0
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_dtehr"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ir8kw"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_uqlnw"]
+normal = Vector2(1, 0)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_b41kx"]
+radius = 100.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_tiyrh"]
+radius = 50.0
+height = 169.0
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_vayao"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d8jta"]
+size = Vector2(119.75, 20)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_aalw2"]
+friction = 0.0
+rough = true
+bounce = 1.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_320si"]
+radius = 15.0
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ao618"]
+friction = 0.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ao618"]
+size = Vector2(40, 40)
+
+[sub_resource type="LabelSettings" id="LabelSettings_nuj5t"]
+font_size = 5
+
+[node name="TestScene" type="Node2D"]
+metadata/movie_file = "res://test_scene_2d.avi"
+
+[node name="Static Layout" type="Node2D" parent="."]
+
+[node name="Floor" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(850, 513)
+rotation = -0.16057
+
+[node name="LowerFloor" type="CollisionShape2D" parent="Static Layout/Floor"]
+position = Vector2(-740.581, -62.205)
+rotation = 0.16057
+shape = SubResource("RectangleShape2D_fahr2")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="SlightSlope" type="CollisionShape2D" parent="Static Layout/Floor"]
+position = Vector2(-115.362, 0.521973)
+shape = SubResource("RectangleShape2D_51agt")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="RightUpperFloor" type="CollisionShape2D" parent="Static Layout/Floor"]
+position = Vector2(876.945, 114.682)
+rotation = 0.16057
+shape = SubResource("RectangleShape2D_6cpsv")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="LeftUpperFloor" type="CollisionShape2D" parent="Static Layout/Floor"]
+position = Vector2(-1211.87, -248.45)
+rotation = 0.16057
+shape = SubResource("RectangleShape2D_drx2y")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Static Layout/Floor"]
+position = Vector2(286.409, -26.6683)
+rotation = -0.162316
+shape = SubResource("RectangleShape2D_ttkpr")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="SlopePolygon" type="CollisionPolygon2D" parent="Static Layout/Floor"]
+position = Vector2(-1092.38, -129.314)
+rotation = 0.16057
+polygon = PackedVector2Array(-37, -34, -37, 0, 4, 0, -13, -5, -23, -12, -32, -21)
+
+[node name="GeneratedCornerSlope" type="CollisionPolygon2D" parent="Static Layout/Floor"]
+visible = false
+position = Vector2(-1099.47, -135.528)
+rotation = 0.16057
+polygon = PackedVector2Array(0, 0, 0, -38, 0.34375, -36.8398, 0.738281, -35.5083, 1.25, -33.7812, 1.85547, -31.7378, 2.53125, -29.457, 3.25391, -27.0181, 4, -24.5, 4.74609, -21.9819, 5.46875, -19.543, 6.14453, -17.2622, 6.75, -15.2188, 7.26172, -13.4917, 7.65625, -12.1602, 8, -11, 9.28906, -10.5273, 10.7686, -9.98486, 12.6875, -9.28125, 14.958, -8.44873, 17.4922, -7.51953, 20.2021, -6.52588, 23, -5.5, 25.7979, -4.47412, 28.5078, -3.48047, 31.042, -2.55127, 33.3125, -1.71875, 35.2314, -1.01514, 36.7109, -0.472656, 38, 0, 34, 0)
+disabled = true
+script = ExtResource("1_cngma")
+slope_size = Vector2(34, -4)
+slope_middle = Vector2(8, -11)
+detail_level = 3.0
+
+[node name="Path2D" type="Path2D" parent="Static Layout/Floor"]
+visible = false
+position = Vector2(-1099.47, -135.528)
+rotation = 0.16057
+curve = SubResource("Curve2D_cngma")
+
+[node name="PlatformingBlocks" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(2084, 189)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Static Layout/PlatformingBlocks"]
+shape = SubResource("RectangleShape2D_bdxha")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Static Layout/PlatformingBlocks"]
+position = Vector2(-222, -77)
+shape = SubResource("RectangleShape2D_bdxha")
+
+[node name="RoundTopPlatform" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(1297, -85)
+
+[node name="Floor" type="CollisionShape2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(277, 90)
+shape = SubResource("RectangleShape2D_4tqnp")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="Top" type="CollisionShape2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(50, -165)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_c2r0n")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="Wall" type="CollisionShape2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(-32.5, -32.5)
+shape = SubResource("RectangleShape2D_2i3up")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="UpperCornerSlop" type="CollisionPolygon2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(10, -63)
+rotation = 1.5708
+polygon = PackedVector2Array(-37, -34, -37, 0, 4, 0, -13, -5, -23, -12, -32, -21)
+
+[node name="LowerCornerSlope" type="CollisionPolygon2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(47, 80)
+polygon = PackedVector2Array(-37, -34, -37, 0, 4, 0, -13, -5, -23, -12, -32, -21)
+
+[node name="UglySlide" type="CollisionPolygon2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(412, 22)
+polygon = PackedVector2Array(30, -134, 29, -83, 52, -83, 52, -17, 84, -17, 84, 58, -153, 58, -128, 53, -101, 42, -75, 23, -59, -16, -51, -79, -46, -106, -28, -127, -5, -134)
+
+[node name="YeetInator" type="CollisionPolygon2D" parent="Static Layout/RoundTopPlatform"]
+position = Vector2(-82, 77)
+polygon = PackedVector2Array(-13, -47, 7, -109, 7, 23, -94, 58, -206, -3, -235, -110, -194, -50, -152, -20, -116, -2, -68, -1, -35, -20)
+
+[node name="FloatingSteeperSlopeLeft" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(992, 221)
+rotation = 0.322886
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Static Layout/FloatingSteeperSlopeLeft"]
+shape = SubResource("RectangleShape2D_biyhv")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="46DegreeSlope" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(1319, 356)
+rotation = -0.802851
+
+[node name="Slope46Deg" type="CollisionShape2D" parent="Static Layout/46DegreeSlope"]
+position = Vector2(-5.6189, -2.10864)
+shape = SubResource("RectangleShape2D_r0dbk")
+debug_color = Color(0, 0.6, 0.701961, 1)
+
+[node name="ConveyerBelt" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(295, 478)
+constant_linear_velocity = Vector2(20, 0)
+
+[node name="45Deg" type="CollisionShape2D" parent="Static Layout/ConveyerBelt"]
+position = Vector2(98, -30)
+rotation = 0.785398
+shape = SubResource("CapsuleShape2D_h5hul")
+debug_color = Color(0.404511, 0.404511, 0.404511, 1)
+
+[node name="Flat" type="CollisionShape2D" parent="Static Layout/ConveyerBelt"]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_w552m")
+debug_color = Color(0.404511, 0.404511, 0.404511, 1)
+
+[node name="StageBounds" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(2105, -296)
+
+[node name="Top" type="CollisionShape2D" parent="Static Layout/StageBounds"]
+position = Vector2(-1443.74, -897.76)
+shape = SubResource("WorldBoundaryShape2D_dtehr")
+disabled = true
+debug_color = Color(1, 1, 1, 1)
+
+[node name="Right" type="CollisionShape2D" parent="Static Layout/StageBounds"]
+shape = SubResource("WorldBoundaryShape2D_ir8kw")
+debug_color = Color(1, 1, 1, 1)
+
+[node name="Left" type="CollisionShape2D" parent="Static Layout/StageBounds"]
+position = Vector2(-2568, 101)
+shape = SubResource("WorldBoundaryShape2D_uqlnw")
+debug_color = Color(1, 1, 1, 1)
+
+[node name="SpinnyCircle" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(-63, 345)
+constant_angular_velocity = 0.261799
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Static Layout/SpinnyCircle"]
+shape = SubResource("CircleShape2D_b41kx")
+debug_color = Color(0.964706, 0, 0, 1)
+
+[node name="SpinnyCapsule" type="StaticBody2D" parent="Static Layout"]
+position = Vector2(283, 210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Static Layout/SpinnyCapsule"]
+rotation = 0.820305
+shape = SubResource("CapsuleShape2D_tiyrh")
+debug_color = Color(1, 0, 0, 1)
+
+[node name="Movable Objects" type="Node2D" parent="."]
+
+[node name="BouncyPlatform" type="AnimatableBody2D" parent="Movable Objects"]
+position = Vector2(679, 379)
+physics_material_override = SubResource("PhysicsMaterial_vayao")
+constant_linear_velocity = Vector2(0, -100)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Movable Objects/BouncyPlatform"]
+shape = SubResource("RectangleShape2D_d8jta")
+debug_color = Color(0.823529, 0.721569, 0, 1)
+
+[node name="BouncyBall" type="RigidBody2D" parent="Movable Objects"]
+position = Vector2(673, 282)
+physics_material_override = SubResource("PhysicsMaterial_aalw2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Movable Objects/BouncyBall"]
+shape = SubResource("CircleShape2D_320si")
+
+[node name="PushableBox" type="RigidBody2D" parent="Movable Objects"]
+position = Vector2(1536, 200)
+mass = 200.0
+physics_material_override = SubResource("PhysicsMaterial_ao618")
+linear_damp = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Movable Objects/PushableBox"]
+shape = SubResource("RectangleShape2D_ao618")
+
+[node name="Parallax2D" type="Parallax2D" parent="."]
+modulate = Color(0.369107, 0.369107, 0.369107, 1)
+show_behind_parent = true
+repeat_size = Vector2(636, 356)
+repeat_times = 6
+
+[node name="Run" type="Sprite2D" parent="Parallax2D"]
+show_behind_parent = true
+texture = ExtResource("7_2q626")
+
+[node name="mrneedlemouse" parent="." node_paths=PackedStringArray("node_animated_sprite", "node_camera") instance=ExtResource("3_nuj5t")]
+legacy_enabled = false
+node_animated_sprite = NodePath("AnimatedSprite2D")
+node_camera = NodePath("Camera2D2")
+metadata/is_player = true
+
+[node name="Camera2D2" type="Camera2D" parent="mrneedlemouse"]
+
+[node name="MoonCastDebugMode" type="Node" parent="mrneedlemouse" node_paths=PackedStringArray("onscreen_info_label")]
+script = ExtResource("3_cngma")
+onscreen_info_label = NodePath("CanvasLayer/Label")
+button_enable_debug = &"x"
+button_scene_pause = &"y"
+button_scene_frame_advance = &"z"
+metadata/_custom_type_script = "uid://chxrofx7moh6c"
+
+[node name="CanvasLayer" type="CanvasLayer" parent="mrneedlemouse/MoonCastDebugMode"]
+
+[node name="Label" type="Label" parent="mrneedlemouse/MoonCastDebugMode/CanvasLayer"]
+top_level = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -30.0
+offset_bottom = 8.0
+grow_horizontal = 0
+text = "Default Text"
+label_settings = SubResource("LabelSettings_nuj5t")
+horizontal_alignment = 2

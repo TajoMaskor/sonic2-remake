@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bwl5xg7ixoaf8"
+path="res://.godot/imported/mecha_sonic_noise.wav-6a4a572a64dc7d13c0e67f88c47a7f80.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/mecha_sonic_noise.wav"
+dest_files=["res://.godot/imported/mecha_sonic_noise.wav-6a4a572a64dc7d13c0e67f88c47a7f80.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

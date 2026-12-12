@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dvgyc1bdi5ii5"
+path="res://.godot/imported/dies_of_water.wav-a96e32b1c6785f4f3b7cda8e27d0d59e.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/dies_of_water.wav"
+dest_files=["res://.godot/imported/dies_of_water.wav-a96e32b1c6785f4f3b7cda8e27d0d59e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

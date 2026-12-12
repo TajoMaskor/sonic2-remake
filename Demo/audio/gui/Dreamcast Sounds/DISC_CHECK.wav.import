@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cyxgcts23iycj"
+path="res://.godot/imported/DISC_CHECK.wav-0ab702d00a2ae8e2cda1545a7aac162c.sample"
+
+[deps]
+
+source_file="res://Demo/audio/gui/Dreamcast Sounds/DISC_CHECK.wav"
+dest_files=["res://.godot/imported/DISC_CHECK.wav-0ab702d00a2ae8e2cda1545a7aac162c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

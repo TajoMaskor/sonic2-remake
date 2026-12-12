@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dpwgy7w17qths"
+path="res://.godot/imported/S2_5A.wav-e913b15d112f5d6a0682fb74fad90948.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/S2_5A.wav"
+dest_files=["res://.godot/imported/S2_5A.wav-e913b15d112f5d6a0682fb74fad90948.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

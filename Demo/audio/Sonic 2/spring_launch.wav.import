@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://fop7q1wfcofm"
+path="res://.godot/imported/spring_launch.wav-24458e332a5d360bc74a2da9d47d3f42.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/spring_launch.wav"
+dest_files=["res://.godot/imported/spring_launch.wav-24458e332a5d360bc74a2da9d47d3f42.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

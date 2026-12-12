@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://chf3a5fihirro"
+path="res://.godot/imported/title_screen_twinkle.wav-10fc3f8e813cda5b09e01f1936cfb3f5.sample"
+
+[deps]
+
+source_file="res://Demo/audio/Sonic 2/title_screen_twinkle.wav"
+dest_files=["res://.godot/imported/title_screen_twinkle.wav-10fc3f8e813cda5b09e01f1936cfb3f5.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
