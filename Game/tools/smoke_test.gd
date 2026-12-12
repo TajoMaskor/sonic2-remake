@@ -43,6 +43,7 @@ func _ready() -> void:
 	_buttons_ok = _check_touch_buttons()
 	print("[SMOKE] player=", player, " spawn=", player.global_position if player else Vector2.ZERO)
 	print("[SMOKE] springs=", manager.springs_spawned, " badniks=", manager.badniks_spawned,
+		" checkpoints=", manager.checkpoints_spawned,
 		" goal=", manager.goal_spawned, " loop=", manager.loop_spawned,
 		" touch_buttons=", _buttons_ok)
 
@@ -119,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	#Badnik: walk into it with rings so the damage/scatter path runs.
 	if _time > 3.0 and not _damage_tested:
 		_damage_tested = true
+		manager.invuln = 0.0
 		manager.add_ring(3)
 		var badnik := _find_first(BADNIK_SCRIPT)
 		if badnik != null:

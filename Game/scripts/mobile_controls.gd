@@ -1,11 +1,22 @@
 extends CanvasLayer
 ##Semi-transparent touch controls for landscape phones:
-##left / right arrows, a ROLL (down) button and a big jump button.
+##left / right arrows, a ROLL (down) button, a big jump button and pause.
 ##Uses TouchScreenButton so several fingers can be held at once.
+##
+##TouchScreenButton draws its texture from the top-left corner of the node
+##(draw_texture(texture, Point2()) in the engine source) while the touch shape
+##is centered on the texture (shape_centered). Labels are therefore centered on
+##the texture's visual center, not on the node origin.
 
 const PAD_TEXTURE := preload("res://Demo/gui/VirtualDPad.png")
 const FONT_PATH := "res://Demo/gui/fonts_and_text/GreenHillSans.ttf"
 const KNOB_REGION := Rect2(22, 334, 155, 155)
+
+const LEFT_SCALE := 0.34
+const RIGHT_SCALE := 0.34
+const ROLL_SCALE := 0.28
+const JUMP_SCALE := 0.46
+const PAUSE_SCALE := 0.22
 
 var manager: GameManager
 
@@ -13,10 +24,12 @@ var _left: TouchScreenButton
 var _right: TouchScreenButton
 var _roll: TouchScreenButton
 var _jump: TouchScreenButton
+var _pause: TouchScreenButton
 var _left_label: Label
 var _right_label: Label
 var _roll_label: Label
 var _jump_label: Label
+var _pause_label: Label
 var _font: Font
 
 
@@ -33,15 +46,18 @@ func setup(game_manager: GameManager) -> void:
 
 
 func _build() -> void:
-	_left = _make_button(&"left", 0.34, true)
-	_right = _make_button(&"right", 0.34, true)
-	_roll = _make_button(&"down", 0.28, false)
-	_jump = _make_button(&"a", 0.46, false)
+	_left = _make_button(&"left", LEFT_SCALE, true)
+	_right = _make_button(&"right", RIGHT_SCALE, true)
+	_roll = _make_button(&"down", ROLL_SCALE, false)
+	_jump = _make_button(&"a", JUMP_SCALE, false)
+	_pause = _make_button(&"", PAUSE_SCALE, false)
+	_pause.pressed.connect(_on_pause_pressed)
 
 	_left_label = _make_label("<")
 	_right_label = _make_label(">")
 	_roll_label = _make_label("ROLL")
 	_jump_label = _make_label("A")
+	_pause_label = _make_label("II")
 
 
 func _make_button(action: StringName, scale_value: float, passby: bool) -> TouchScreenButton:
@@ -53,7 +69,9 @@ func _make_button(action: StringName, scale_value: float, passby: bool) -> Touch
 	button.passby_press = passby
 	button.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
 	var shape := CircleShape2D.new()
-	shape.radius = 70.0
+	#Shape coordinates are in unscaled texture pixels and shape_centered keeps
+	#them on the texture center, so match the texture size exactly.
+	shape.radius = KNOB_REGION.size.x * 0.5
 	button.shape = shape
 	add_child(button)
 	return button
@@ -85,23 +103,28 @@ func _make_label(text: String) -> Label:
 
 func _layout() -> void:
 	var size := get_viewport().get_visible_rect().size
-	var left_pos := Vector2(56, size.y - 56)
-	var right_pos := Vector2(138, size.y - 56)
-	var roll_pos := Vector2(97, size.y - 124)
-	var jump_pos := Vector2(size.x - 68, size.y - 66)
+	_left.position = Vector2(56, size.y - 56)
+	_right.position = Vector2(138, size.y - 56)
+	_roll.position = Vector2(97, size.y - 124)
+	_jump.position = Vector2(size.x - 68, size.y - 66)
+	_pause.position = Vector2(size.x - 46, 46)
 
-	_left.position = left_pos
-	_right.position = right_pos
-	_roll.position = roll_pos
-	_jump.position = jump_pos
-
-	_place_label(_left_label, left_pos, 14)
-	_place_label(_right_label, right_pos, 14)
-	_place_label(_roll_label, roll_pos, 10)
-	_place_label(_jump_label, jump_pos, 18)
+	_place_label(_left_label, _left, 14)
+	_place_label(_right_label, _right, 14)
+	_place_label(_roll_label, _roll, 10)
+	_place_label(_jump_label, _jump, 18)
+	_place_label(_pause_label, _pause, 12)
 
 
-func _place_label(label: Label, center: Vector2, font_size: int) -> void:
+##Center the label on the drawn texture: TouchScreenButton draws from its
+##origin, so the visual center is origin + texture size * scale / 2.
+func _place_label(label: Label, button: TouchScreenButton, font_size: int) -> void:
+	var visual_center := button.position + KNOB_REGION.size * button.scale * 0.5
 	label.add_theme_font_size_override("font_size", font_size)
 	label.size = Vector2(60, 26)
-	label.position = center - Vector2(30, 13)
+	label.position = visual_center - Vector2(30, 13)
+
+
+func _on_pause_pressed() -> void:
+	if manager != null:
+		manager.toggle_pause()

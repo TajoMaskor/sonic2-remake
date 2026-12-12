@@ -1,5 +1,6 @@
 extends CanvasLayer
-##Minimal mobile HUD: rings, score, time, lives + centered toast messages.
+##Minimal mobile HUD: rings, score, time, lives + centered toast messages,
+##plus the end-of-level overlay (game over / level clear) with touch buttons.
 
 const FONT_PATH := "res://Demo/gui/fonts_and_text/GreenHillSans.ttf"
 
@@ -14,9 +15,16 @@ var _toast_label: Label
 var _toast_tween: Tween
 var _font: Font
 
+var _overlay: Control
+var _overlay_title: Label
+var _overlay_sub: Label
+var _retry_button: Button
+var _exit_button: Button
+
 
 func _ready() -> void:
-	layer = 5
+	#Above the touch controls (layer 10) so the end screens get the input.
+	layer = 20
 	_build()
 
 
@@ -60,6 +68,50 @@ func _build() -> void:
 	_toast_label.modulate.a = 0.0
 	root.add_child(_toast_label)
 
+	_build_overlay(root)
+
+
+func _build_overlay(root: Control) -> void:
+	_overlay = Control.new()
+	_overlay.name = "Overlay"
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay.visible = false
+	root.add_child(_overlay)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overlay.add_child(dim)
+
+	var box := VBoxContainer.new()
+	box.name = "Box"
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 10)
+	_overlay.add_child(box)
+
+	_overlay_title = _make_label("GAME OVER", 30, Color(1, 1, 1))
+	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_overlay_title)
+
+	_overlay_sub = _make_label("", 12, Color(1, 1, 1, 0.85))
+	_overlay_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_overlay_sub)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 14)
+	box.add_child(buttons)
+
+	_retry_button = _make_button("RETRY")
+	_retry_button.pressed.connect(_on_retry_pressed)
+	buttons.add_child(_retry_button)
+
+	_exit_button = _make_button("EXIT")
+	_exit_button.pressed.connect(_on_exit_pressed)
+	buttons.add_child(_exit_button)
+
 
 func _make_label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -72,6 +124,17 @@ func _make_label(text: String, size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	label.add_theme_constant_override("outline_size", 4)
 	return label
+
+
+func _make_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(150, 46)
+	button.focus_mode = Control.FOCUS_NONE
+	if _font != null:
+		button.add_theme_font_override("font", _font)
+	button.add_theme_font_size_override("font_size", 16)
+	return button
 
 
 func _process(_delta: float) -> void:
@@ -98,7 +161,38 @@ func _refresh() -> void:
 	if manager == null:
 		return
 	if manager.cleared:
-		_toast_label.modulate.a = 1.0
+		_show_overlay(
+			"LEVEL CLEAR!",
+			"SCORE  %d      TIME  %s" % [manager.score, manager.time_text()],
+			"PLAY AGAIN"
+		)
+	elif manager.game_over:
+		_show_overlay(
+			"GAME OVER",
+			"SCORE  %d" % manager.score,
+			"RETRY"
+		)
+	else:
+		_overlay.visible = false
+
+
+func _show_overlay(title: String, subtitle: String, retry_text: String) -> void:
+	_overlay_title.text = title
+	_overlay_sub.text = subtitle
+	_retry_button.text = retry_text
+	_overlay.visible = true
+
+
+func _on_retry_pressed() -> void:
+	if manager != null:
+		manager.restart_level()
+
+
+func _on_exit_pressed() -> void:
+	if manager != null:
+		manager.quit_game()
+	else:
+		get_tree().quit()
 
 
 func _on_toast(text: String, duration: float) -> void:

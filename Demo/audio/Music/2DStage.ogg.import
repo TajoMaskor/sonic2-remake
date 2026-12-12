@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/2DStage.ogg-5926f724e3975f33e6999ca5e1858ca2.
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

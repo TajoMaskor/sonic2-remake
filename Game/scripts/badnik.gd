@@ -51,7 +51,9 @@ func _on_body_entered(body: Node2D) -> void:
 func _defeat(target: MoonCastPlayer2D) -> void:
 	_defeated = true
 	set_physics_process(false)
-	monitoring = false
+	#Deferred: flipping monitoring inside body_entered hits the physics query
+	#flush and raises "Can't change this state while flushing queries".
+	set_deferred(&"monitoring", false)
 
 	var manager := get_tree().get_first_node_in_group(&"game_manager")
 	if manager != null:

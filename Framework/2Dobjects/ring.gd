@@ -113,46 +113,49 @@ func collect(instance_id:int) -> void:
 	PhysicsServer2D.call_deferred("area_set_monitorable", area_rid, false)
 	collected = true
 	queue_redraw()
+	
+	#Play the collected animation once, then disappear.
+	var anim_length:float = _animation_length(animation_collected_name)
+	if anim_length <= 0.0:
+		hide()
+	else:
+		get_tree().create_timer(anim_length).timeout.connect(hide)
+
+func _animation_length(anim_name:StringName) -> float:
+	if animation_sheet == null or not animation_sheet.has_animation(anim_name):
+		return 0.0
+	var fps:float = animation_sheet.get_animation_speed(anim_name)
+	if is_zero_approx(fps):
+		return 0.0
+	var total:float = 0.0
+	for frame:int in animation_sheet.get_frame_count(anim_name):
+		total += animation_sheet.get_frame_duration(anim_name, frame) / fps
+	return total
 
 func draw_sprites() -> void:
 	if not collected and animation_sheet.has_animation(animation_normal_name):
-		var frame_count:int = animation_sheet.get_frame_count(animation_normal_name)
-		
-		var anim_fps:float = animation_sheet.get_animation_speed(animation_normal_name)
-		
-		var anim_length:float = frame_count / anim_fps #in seconds
-		var anim_offset:float = 0.0
-		
-		for frame:int in frame_count:
-			var seconds_duration:float = animation_sheet.get_frame_duration(animation_normal_name, frame) / anim_fps
-			var texture:Texture2D = animation_sheet.get_frame_texture(animation_normal_name, frame)
-			
-			var new_offset:float = anim_offset + seconds_duration
-			
-			draw_animation_slice(anim_length, anim_offset, new_offset)
-			draw_texture(texture, animation_offset, modulate)
-			
-			anim_offset = new_offset
-		
-		draw_end_animation()
+		_draw_animation(animation_normal_name)
 	elif collected and animation_sheet.has_animation(animation_collected_name):
-		RenderingServer.canvas_item_clear(get_canvas_item())
-		var frame_count:int = animation_sheet.get_frame_count(animation_collected_name)
+		_draw_animation(animation_collected_name)
+
+func _draw_animation(anim_name:StringName) -> void:
+	var frame_count:int = animation_sheet.get_frame_count(anim_name)
+	var anim_fps:float = animation_sheet.get_animation_speed(anim_name)
+	var anim_length:float = _animation_length(anim_name)
+	if is_zero_approx(anim_length) or is_zero_approx(anim_fps):
+		return
+	
+	var anim_offset:float = 0.0
+	for frame:int in frame_count:
+		var seconds_duration:float = animation_sheet.get_frame_duration(anim_name, frame) / anim_fps
+		var new_offset:float = anim_offset + seconds_duration
+		var texture:Texture2D = animation_sheet.get_frame_texture(anim_name, frame)
 		
-		var anim_fps:float = animation_sheet.get_animation_speed(animation_collected_name)
+		#draw_animation_slice takes normalized slice bounds; passing seconds
+		#made every frame visible at once (the ring looked like a disc).
+		draw_animation_slice(anim_length, anim_offset / anim_length, new_offset / anim_length)
+		draw_texture(texture, animation_offset, modulate)
 		
-		var anim_length:float = frame_count / anim_fps #in seconds
-		var anim_offset:float = 0.0
-		
-		for frame:int in frame_count:
-			var seconds_duration:float = animation_sheet.get_frame_duration(animation_collected_name, frame) / anim_fps
-			var texture:Texture2D = animation_sheet.get_frame_texture(animation_collected_name, frame)
-			
-			var new_offset:float = anim_offset + seconds_duration
-			
-			draw_animation_slice(anim_length, anim_offset, new_offset)
-			draw_texture(texture, animation_offset, modulate)
-			
-			anim_offset = new_offset
-		
-		draw_end_animation()
+		anim_offset = new_offset
+	
+	draw_end_animation()

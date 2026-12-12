@@ -12,6 +12,7 @@ const BADNIK_SCENE := preload("res://Game/scenes/Badnik.tscn")
 const GOAL_SCENE := preload("res://Game/scenes/Goal.tscn")
 const RING_SCENE := preload("res://Game/scenes/ScatteredRing.tscn")
 const LOOP_SCENE := preload("res://Game/scenes/Loop.tscn")
+const CHECKPOINT_SCENE := preload("res://Game/scenes/Checkpoint.tscn")
 
 const SFX_RING := preload("res://Demo/audio/Sonic 2/ring.wav")
 const SFX_LOST_RINGS := preload("res://Demo/audio/Sonic 2/lost_rings.wav")
@@ -34,6 +35,7 @@ var elapsed: float = 0.0
 var invuln: float = 0.0
 var dead: bool = false
 var cleared: bool = false
+var game_over: bool = false
 
 var checkpoint: Vector2 = Vector2.ZERO
 var death_y: float = 4000.0
@@ -52,6 +54,7 @@ var loop_spawned: bool = false
 var goal_position: Vector2 = Vector2.ZERO
 var loop_position: Vector2 = Vector2.ZERO
 var loop_radius_used: float = 0.0
+var checkpoints_spawned: int = 0
 
 
 func _ready() -> void:
@@ -162,12 +165,17 @@ func _scatter_rings(count: int) -> void:
 	var origin := player.global_position + Vector2(0.0, -8.0)
 	for i in count:
 		var ring := RING_SCENE.instantiate()
-		level.add_child(ring)
 		var angle := deg_to_rad(lerpf(-160.0, -20.0, float(i) / maxf(1.0, float(count - 1))))
 		var speed := randf_range(2.6, 5.4)
-		ring.setup(origin, Vector2.from_angle(angle) * speed)
+		var ring_velocity := Vector2.from_angle(angle) * speed
 		if i % 2 == 1:
-			ring.velocity.x *= -0.6
+			ring_velocity.x *= -0.6
+		#Deferred: adding colliding nodes and moving them while the physics
+		#server is flushing queries raises "Can't change this state while
+		#flushing queries". Deferred calls keep their order, so the node is in
+		#the tree before setup() runs.
+		level.add_child.call_deferred(ring)
+		ring.call_deferred(&"setup", origin, ring_velocity)
 
 
 func _die() -> void:
@@ -181,12 +189,22 @@ func _die() -> void:
 	toast.emit("GAME OVER" if lives <= 0 else "TRY AGAIN...", 2.0)
 	state_changed.emit()
 
+	#Classic death hop: the frozen player pops up and drops off the screen
+	#while the respawn timer runs.
+	var death_pos := player.global_position
+	var hop := create_tween()
+	hop.tween_property(player, "global_position", death_pos + Vector2(0.0, -64.0), 0.35) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hop.tween_property(player, "global_position", death_pos + Vector2(0.0, 240.0), 0.9) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 	await get_tree().create_timer(2.2).timeout
 	if not is_inside_tree():
 		return
 
 	if lives <= 0:
-		get_tree().reload_current_scene()
+		game_over = true
+		state_changed.emit()
 		return
 
 	dead = false
@@ -196,10 +214,37 @@ func _die() -> void:
 	player.ground_velocity = 0.0
 	player.is_rolling = false
 	player.is_jumping = false
+	player.is_crouching = false
+	player.physics.is_grounded = false
+	player.physics.vertical_velocity = 0.0
+	player.physics.forward_velocity = 0.0
 	player.set_physics_process(true)
 	invuln = 2.0
 	toast.emit("GO!", 0.8)
 	state_changed.emit()
+
+
+##Move the respawn point. Called by checkpoint posts.
+func set_checkpoint(point: Vector2) -> void:
+	checkpoint = point
+	toast.emit("CHECKPOINT!", 1.2)
+	state_changed.emit()
+
+
+func restart_level() -> void:
+	get_tree().reload_current_scene()
+
+
+func quit_game() -> void:
+	get_tree().quit()
+
+
+##Pause/resume. The pause menu is injected into every scene by GlobalsInjector
+##(see global_scenes.ini), so it is looked up at call time.
+func toggle_pause() -> void:
+	var pause_menu := get_tree().current_scene.get_node_or_null("PauseMenu")
+	if pause_menu != null and pause_menu.has_method("toggle_pause"):
+		pause_menu.toggle_pause(not pause_menu.pause_active)
 
 
 func level_clear() -> void:
@@ -247,7 +292,7 @@ func _decorate_level() -> void:
 
 	# Springs
 	for f in [0.14, 0.36, 0.58, 0.8]:
-		var point := _find_ground_near(start_x + width * f, 220.0, true)
+		var point := _find_ground_flexible(start_x + width * f, 220.0)
 		if point != Vector2.INF:
 			var spring := SPRING_SCENE.instantiate()
 			level.add_child(spring)
@@ -256,13 +301,22 @@ func _decorate_level() -> void:
 
 	# Badniks
 	for f in [0.22, 0.3, 0.46, 0.66, 0.88]:
-		var point := _find_ground_near(start_x + width * f, 260.0, true)
+		var point := _find_ground_flexible(start_x + width * f, 260.0)
 		if point != Vector2.INF:
 			var badnik := BADNIK_SCENE.instantiate()
 			level.add_child(badnik)
 			badnik.global_position = point + Vector2(0.0, -7.0)
 			badnik.patrol_radius = randf_range(28.0, 56.0)
 			badniks_spawned += 1
+
+	# Checkpoints along the level
+	for f in [0.25, 0.55]:
+		var point := _find_ground_flexible(start_x + width * f, 180.0)
+		if point != Vector2.INF:
+			var checkpoint_node := CHECKPOINT_SCENE.instantiate()
+			level.add_child(checkpoint_node)
+			checkpoint_node.global_position = point + Vector2(0.0, -16.0)
+			checkpoints_spawned += 1
 
 	# Goal sign near the end of the level (scan left until solid ground is found)
 	var goal_point := _find_ground_near(_world.end.x - 100.0, 900.0, false)
@@ -329,28 +383,42 @@ func _find_flat_ground(x: float, tolerance: float) -> Vector2:
 	return Vector2.INF
 
 
-##Scans a horizontal window for walkable ground. Used to place springs, badniks
-##and the goal without hard-coding coordinates into the demo level.
+##Tries flat ground first, then any walkable ground, then a wider window.
+func _find_ground_flexible(x: float, search_radius: float) -> Vector2:
+	var point := _find_ground_near(x, search_radius, true)
+	if point == Vector2.INF:
+		point = _find_ground_near(x, search_radius, false)
+	if point == Vector2.INF:
+		point = _find_ground_near(x, search_radius * 3.0, false)
+	return point
+
+
+##Scans a horizontal window for walkable ground. Used to place springs, badniks,
+##checkpoints and the goal without hard-coding coordinates into the demo level.
+##Probes start at [param x] and expand outwards, so the closest valid ground wins.
 func _find_ground_near(x: float, search_radius: float, require_flat: bool) -> Vector2:
-	var steps := maxi(3, int(search_radius / 24.0) * 2 + 1)
+	var steps := maxi(3, int(search_radius / 16.0) * 2 + 1)
+	var offsets: Array[float] = []
 	for i in steps:
-		var offset := -search_radius + (search_radius * 2.0) * float(i) / float(steps - 1)
+		offsets.append(-search_radius + (search_radius * 2.0) * float(i) / float(steps - 1))
+	offsets.sort_custom(func(a: float, b: float) -> bool: return absf(a) < absf(b))
+	for offset in offsets:
 		var probe_x := x + offset
 		var hit := _ground_at(probe_x, _world.position.y - 100.0)
 		if hit.is_empty():
 			continue
 		var normal: Vector2 = hit.get("normal", Vector2.UP)
-		if normal.y > -0.55:
+		if normal.y > -0.5:
 			continue
 		if require_flat:
-			var left := _ground_at(probe_x - 18.0, _world.position.y - 100.0)
-			var right := _ground_at(probe_x + 18.0, _world.position.y - 100.0)
+			var left := _ground_at(probe_x - 12.0, _world.position.y - 100.0)
+			var right := _ground_at(probe_x + 12.0, _world.position.y - 100.0)
 			if left.is_empty() or right.is_empty():
 				continue
 			var lh: float = left.get("position", Vector2.ZERO).y
 			var rh: float = right.get("position", Vector2.ZERO).y
 			var ch: float = hit.get("position", Vector2.ZERO).y
-			if absf(lh - ch) > 12.0 or absf(rh - ch) > 12.0:
+			if absf(lh - ch) > 16.0 or absf(rh - ch) > 16.0:
 				continue
 		return hit.get("position", Vector2.INF)
 	return Vector2.INF
