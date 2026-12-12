@@ -614,19 +614,11 @@ func process_landing(ground_detected:bool, slope_mag:float) -> void:
 			contact_ground.emit(self)
 		
 		elif slope_mag < 0: #landing code for ceilings
-			
-			if slope_mag > -0.5:
-				#player can only land when they're traveling more up than forward
-				if abs_forward < abs_vertical:
-					append_frame_log("GROUNDING: Ceiling floored")
-					is_grounded = true
-					ground_velocity = abs_vertical
-					contact_ground.emit(self)
-				else:
-					append_frame_log("GROUNDING: Ceiling grounding failed")
-					is_grounded = false #contextually redundant?
-					#*bonk*, no landing for you
-					vertical_velocity = 0.0
+			#A ceiling is never a floor: bonk, kill the speed going into it and
+			#let gravity bring the player back down.
+			append_frame_log("GROUNDING: Ceiling bonk")
+			vertical_velocity = 0.0
+			is_grounded = false
 		
 		#cleanup jumping stuff
 		if is_jumping:

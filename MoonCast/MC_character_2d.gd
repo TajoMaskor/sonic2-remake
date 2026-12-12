@@ -1026,7 +1026,10 @@ func land_on_ground() -> void:
 	#const flat_ground_threshold:float = 1.0 - (23.0 / 90.0)
 	
 	#landing code for normal ground
-	if ground_dot > 0.1:
+	#In the new physics path ground_velocity was already resolved by
+	#MoonCastPhysicsTable.process_landing; only the legacy path transfers
+	#space_velocity here.
+	if legacy_enabled and ground_dot > 0.1:
 		#if the player is on a "steeper than flat" slope
 		if ground_dot < physics.flat_thresh_dot:
 			if ground_dot <= 0.5: #steeper than 45 degrees, could be changed to use ground_fall_angle?
@@ -1038,7 +1041,7 @@ func land_on_ground() -> void:
 					ground_velocity = (space_velocity.y / 2.0) * -signf(sin(ground_angle))
 		else: #effectively flat slope
 			ground_velocity = space_velocity.x
-	elif ground_dot < -0.1: #ceiling landing
+	elif legacy_enabled and ground_dot < -0.1: #ceiling landing
 		if ground_dot > -0.5:
 			#player can only land when they're traveling more up than forward
 			if absf(space_velocity.x) < absf(space_velocity.y):
@@ -1230,15 +1233,13 @@ func update_collision_rotation() -> void:
 						
 						is_grounded = will_actually_land
 					
-				else: #ceiling landing
-					if ground_dot < -fall_dot:
-						is_grounded = will_actually_land
-					else:
-						if absf(space_velocity.x) < absf(space_velocity.y):
-							#stop moving vertically if we're on the ceiling
-							space_velocity.y = 0.0
-						
-						is_grounded = false
+				else: #ceiling contact
+					#Never treat a ceiling as a floor: kill vertical speed and fall.
+					if absf(space_velocity.x) < absf(space_velocity.y):
+						#stop moving vertically if we're on the ceiling
+						space_velocity.y = 0.0
+					
+					is_grounded = false
 	
 	else:
 		#it's important to set this here so that slope launching is calculated 
@@ -2251,7 +2252,13 @@ func new_physics_process(delta:float) -> void:
 		
 		physics.update_wall_contact(wall_dot, push_dot)
 		
-		physics.process_landing(raycast_collision and get_slide_collision_count() > 0, ground_dot)
+		#The ground rays are the source of truth for landing: requiring an actual
+		#CharacterBody2D collision made the player hover a snap-length above the
+		#floor and never enter the ground state. While moving up we only process
+		#ceiling contacts (negative ground dot), so a jump is not cancelled but a
+		#ceiling bonk still stops the upward motion.
+		var can_land:bool = raycast_collision >= 1 and (physics.vertical_velocity <= 0.0 or ground_dot < 0.0)
+		physics.process_landing(can_land, ground_dot)
 		
 		if physics.is_grounded:
 			force_downhill = absf(ground_dot) < 0.5
@@ -2261,6 +2268,12 @@ func new_physics_process(delta:float) -> void:
 			force_downhill = false
 			
 			activate_ability("state_air")
+	
+	#Keep the character-level state in sync with the physics table. The new
+	#physics path is authoritative: is_grounded mirrors it so abilities and
+	#animations that read the character property see the real state.
+	if is_grounded != physics.is_grounded:
+		is_grounded = physics.is_grounded
 	
 	#emit post-physics
 	activate_ability("post_physics")

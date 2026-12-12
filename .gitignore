@@ -35,3 +35,6 @@ showcase.avi
 /MoonCastC++/mooncast/__pycache__
 *.o
 *.pyc
+
+# Run logs
+*.log
