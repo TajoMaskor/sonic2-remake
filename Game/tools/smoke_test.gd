@@ -9,7 +9,6 @@ extends Node
 const SPRING_SCRIPT := preload("res://Game/scripts/spring.gd")
 const BADNIK_SCRIPT := preload("res://Game/scripts/badnik.gd")
 const SCATTERED_SCRIPT := preload("res://Game/scripts/scattered_ring.gd")
-const ITEM_BOX_SCRIPT := preload("res://Demo/global_objects/item_monitor/item_box.gd")
 const ITEM_BOX_SCENE := preload("res://Demo/global_objects/item_monitor/item_box.tscn")
 
 var main: Node
